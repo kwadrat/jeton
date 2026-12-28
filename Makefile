@@ -11,7 +11,7 @@ all: $(BDIR) $(BDIR)/$(TARGET)
 SDIR = src
 VPATH = $(SDIR)
 $(BDIR)/$(TARGET):
-	$(CXX) $(LDFLAGS) -o $(BDIR)/$(TARGET) $(wildcard $(BDIR)/*.o) -lpthread
+	$(CXX) $(LDFLAGS) -o $@ $^ -lpthread
 $(BDIR)/$(TARGET): $(BDIR)/helpx.o
 $(BDIR)/$(TARGET): $(BDIR)/logx.o
 $(BDIR)/$(TARGET): $(BDIR)/masterx.o
