@@ -5,12 +5,13 @@ NET_SIMPLE = 0
 LDFLAGS = $(CMF) #-g
 CCFLAGS = $(CMF) -D NET_SIMPLE=$(NET_SIMPLE) -I include -MD -Wall
 BDIR = build
-.PHONY: all clean
+TEST_OBJECTS = $(BDIR)/fgi.o $(BDIR)/procx.o $(BDIR)/scmpx.o
+.PHONY: all clean test
 all: $(BDIR) $(BDIR)/$(TARGET)
 SDIR = src
 VPATH = $(SDIR)
 $(BDIR)/$(TARGET):
-	$(CXX) $(LDFLAGS) -o $(BDIR)/$(TARGET) $(wildcard $(BDIR)/*.o) -lpthread
+	$(CXX) $(LDFLAGS) -o $@ $^ -lpthread
 $(BDIR)/$(TARGET): $(BDIR)/helpx.o
 $(BDIR)/$(TARGET): $(BDIR)/logx.o
 $(BDIR)/$(TARGET): $(BDIR)/masterx.o
@@ -34,12 +35,14 @@ $(BDIR)/$(TARGET): $(BDIR)/facptr.o
 $(BDIR)/$(TARGET): $(BDIR)/fgi.o
 $(BDIR)/$(TARGET): $(BDIR)/fmd5.o
 $(BDIR)/$(TARGET): $(BDIR)/$(TARGET).o
-$(BDIR)/%.o: %.cpp
+$(BDIR)/%.o: %.cpp | $(BDIR)
 	$(CXX) $(CCFLAGS) -c $< -o $(@)
+test: $(BDIR)/jeton_tests
+	$(BDIR)/jeton_tests
+$(BDIR)/jeton_tests: tests/unit.cpp $(TEST_OBJECTS)
+	$(CXX) $(CCFLAGS) -MF $@.d -MT $@ $(LDFLAGS) -o $@ $< $(TEST_OBJECTS)
 clean:
-	rm $(BDIR)/*.d $(BDIR)/*.o $(BDIR)/$(TARGET)
+	rm -f $(BDIR)/*.d $(BDIR)/*.o $(BDIR)/$(TARGET) $(BDIR)/jeton_tests
 $(BDIR):
 	mkdir $(BDIR)
-ifeq ($(MAKECMDGOALS), all)
-    include ${wildcard $(BDIR)/*.d}
-endif
+-include $(wildcard $(BDIR)/*.d)
